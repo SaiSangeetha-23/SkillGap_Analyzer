@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap Result</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .result-box {
+            width: 90%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: auto;
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin: 18px 0 8px 0;
+            font-weight: 600;
+        }
+
+        .chip {
+            background: rgba(255,255,255,0.25);
+            padding: 7px 15px;
+            border-radius: 15px;
+            margin: 5px;
+            display: inline-block;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 class="title">Your Skill Gap Analysis</h1>
+        <p class="subtitle" id="roleTitle"></p>
+
+        <div class="result-box">
+
+            <!-- Your Skills -->
+            <h3 class="section-title">Your Skills</h3>
+            <div id="yourSkillsBox"></div>
+
+            <!-- Required Skills -->
+            <h3 class="section-title">Required Skills</h3>
+            <div id="requiredSkillsBox"></div>
+
+            <!-- Missing Skills -->
+            <h3 class="section-title">Missing Skills</h3>
+            <div id="missingSkillsBox"></div>
+
+            <!-- Skill Gap Percentage -->
+            <h3 class="section-title">Skill Match Score</h3>
+            <h2 id="matchScore" style="margin-bottom: 20px;"></h2>
+
+            <!-- Chart -->
+            <canvas id="skillChart" style="max-width: 700px; margin: 30px auto;"></canvas>
+
+            <!-- Roadmap -->
+            <h3 class="section-title">Personalized Learning Roadmap</h3>
+            <div id="roadmapBox"></div>
+
+        </div>
+    </div>
+
+    <script src="roles.js"></script>
+
+    <script>
+        const role = localStorage.getItem("selectedRole");
+        const userSkills = JSON.parse(localStorage.getItem("userSkills")) || [];
+
+        document.getElementById("roleTitle").innerText =
+            "Selected Role: " + role;
+
+        const requiredSkills = roleRequirements[role];
+
+        // Display skills
+        function showSkills(id, list) {
+            const box = document.getElementById(id);
+            box.innerHTML = "";
+            list.forEach(skill => {
+                box.innerHTML += `<span class="chip">${skill}</span>`;
+            });
+        }
+
+        showSkills("yourSkillsBox", userSkills);
+        showSkills("requiredSkillsBox", requiredSkills);
+
+        // Calculate missing skills
+        const missingSkills = requiredSkills.filter(s => !userSkills.includes(s));
+        showSkills("missingSkillsBox", missingSkills);
+
+        // Skill Match Percentage
+        const matchPercent = Math.floor(
+            (userSkills.filter(s => requiredSkills.includes(s)).length /
+             requiredSkills.length) * 100
+        );
+
+        document.getElementById("matchScore").innerHTML =
+            matchPercent + "% Match";
+
+        // Create Roadmap
+        const roadmapBox = document.getElementById("roadmapBox");
+        missingSkills.forEach(skill => {
+            roadmapBox.innerHTML += `
+                <p>➡ Learn <b>${skill}</b>: Start with basics → watch tutorials → practice mini-projects.</p>
+            `;
+        });
+
+        // Chart.js Graph
+        const ctx = document.getElementById("skillChart").getContext("2d");
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Your Skills", "Required Skills", "Missing Skills"],
+                datasets: [{
+                    label: "Skill Count",
+                    data: [
+                        userSkills.length,
+                        requiredSkills.length,
+                        missingSkills.length
+                    ],
+                    backgroundColor: ["#ffffff", "#cfe2ff", "#ffcccc"],
+                    borderColor: ["#fff", "#fff", "#fff"],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

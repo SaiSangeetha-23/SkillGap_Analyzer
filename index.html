@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Gap Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">Skill Gap Analyzer for Freshers</h1>
+        <p class="subtitle">Choose Your Target Job Role</p>
+
+        <div class="card-container">
+
+            <div class="role-card" onclick="selectRole('Software Developer')">
+                <h3>Software Developer</h3>
+            </div>
+
+            <div class="role-card" onclick="selectRole('Web Developer')">
+                <h3>Web Developer</h3>
+            </div>
+
+            <div class="role-card" onclick="selectRole('Data Analyst')">
+                <h3>Data Analyst</h3>
+            </div>
+
+            <div class="role-card" onclick="selectRole('Tester')">
+                <h3>Tester / QA</h3>
+            </div>
+
+            <div class="role-card" onclick="selectRole('Cloud Engineer')">
+                <h3>Cloud Engineer</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function selectRole(role) {
+            localStorage.setItem("selectedRole", role);
+            window.location.href = "skills.html";
+        }
+    </script>
+
+</body>
+</html>
